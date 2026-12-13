@@ -7,6 +7,25 @@
   });
   const installed = () =>
     window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (installed()) {
+    document.documentElement.classList.add('standalone');
+    // Recheck after WebKit restores the window, even without a window resize.
+    const viewport = window.visualViewport;
+    const syncHeight = () => {
+      const visibleHeight = viewport?.scale === 1 ? viewport.height : 0;
+      const height = Math.max(window.innerHeight, visibleHeight);
+      document.documentElement.style.setProperty('--standalone-height', height + 'px');
+    };
+    const refreshHeight = () => {
+      if (!document.hidden) requestAnimationFrame(syncHeight);
+    };
+    syncHeight();
+    window.addEventListener('pageshow', refreshHeight);
+    document.addEventListener('visibilitychange', refreshHeight);
+    window.addEventListener('resize', refreshHeight);
+    viewport?.addEventListener('resize', refreshHeight);
+  }
+
   window.addEventListener('appinstalled', () => {
     installPrompt = undefined;
   });
