@@ -15,6 +15,11 @@ body {
   height: 100dvh;
 }
 
+/* WebKit can restore a shorter dynamic viewport than the standalone window. */
+.standalone #root {
+  min-height: max(100%, var(--standalone-height, 0px));
+}
+
 [data-connection-required] {
   position: fixed;
   inset: 0;
