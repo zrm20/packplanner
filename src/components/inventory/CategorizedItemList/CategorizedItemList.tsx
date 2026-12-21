@@ -8,7 +8,18 @@ import { useSelector } from '../../../redux/reduxHooks';
 import InventoryItem from '../InventoryItem/InventoryItem';
 
 interface CategorizedItemListProps
-  extends Pick<FlatListProps<CategoryGroup>, 'ListHeaderComponent' | 'ListEmptyComponent'> {
+  extends Pick<
+    FlatListProps<CategoryGroup>,
+    | 'ListHeaderComponent'
+    | 'ListEmptyComponent'
+    | 'onScroll'
+    | 'scrollEventThrottle'
+    | 'keyboardShouldPersistTaps'
+    | 'automaticallyAdjustKeyboardInsets'
+    | 'contentContainerStyle'
+    | 'onContentSizeChange'
+  > {
+  listRef?: React.Ref<FlatList<any>>;
   data: Item[];
   headerSections?: ListHeaderSection[];
   itemProps?: {
@@ -83,7 +94,7 @@ function groupByCategory(data: Item[]): CategoryGroup[] {
 }
 
 export default function CategorizedItemList(props: CategorizedItemListProps): JSX.Element {
-  const { headerSections = [], itemProps, ...listProps } = props;
+  const { headerSections = [], itemProps, listRef, ...listProps } = props;
   const styles = useStyles();
   const categories = useSelector((state) => state.categories.categories);
   const groups = useMemo(() => groupByCategory(props.data), [props.data]);
@@ -106,7 +117,8 @@ export default function CategorizedItemList(props: CategorizedItemListProps): JS
   }
 
   return (
-    <FlatList
+    <FlatList<ListRow>
+      ref={listRef}
       style={styles.list}
       contentContainerStyle={styles.content}
       keyExtractor={(row) =>

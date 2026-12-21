@@ -1,11 +1,11 @@
 import { useNavigation } from '@react-navigation/native';
 import React from 'react';
 import { View } from 'react-native';
-import { Text, IconButton, ActivityIndicator } from 'react-native-paper';
+import { IconButton, ActivityIndicator } from 'react-native-paper';
 
 import useStyles from './InventoryList.styles';
 import { useInventory } from '../../../hooks';
-import CategorizedItemList from '../CategorizedItemList/CategorizedItemList';
+import SearchableItemList from '../SearchableItemList';
 
 export default function InventoryList({ children }: React.PropsWithChildren): JSX.Element {
   const styles = useStyles();
@@ -14,25 +14,21 @@ export default function InventoryList({ children }: React.PropsWithChildren): JS
 
   return (
     <View style={styles.container}>
-      <CategorizedItemList
+      <SearchableItemList
+        title="Inventory"
         data={isLoading ? [] : inventory}
-        ListHeaderComponent={
-          <>
-            {children}
-            <View style={styles.toolbar}>
-              <Text variant="headlineSmall">Inventory</Text>
-              <IconButton
-                accessibilityLabel="Add item"
-                icon="plus"
-                size={16}
-                mode="outlined"
-                style={styles.addButton}
-                onPress={() => navigate('Locker', { screen: 'NewItem' })}
-              />
-            </View>
-          </>
+        headerSections={[{ key: 'packs', element: <>{children}</> }]}
+        action={
+          <IconButton
+            accessibilityLabel="Add item"
+            icon="plus"
+            size={16}
+            mode="outlined"
+            style={styles.addButton}
+            onPress={() => navigate('Locker', { screen: 'NewItem' })}
+          />
         }
-        ListEmptyComponent={isLoading ? <ActivityIndicator /> : null}
+        empty={isLoading ? <ActivityIndicator /> : null}
       />
     </View>
   );

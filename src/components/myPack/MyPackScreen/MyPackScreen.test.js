@@ -11,6 +11,7 @@ import alertReducer from '../../../redux/alertSlice';
 import categoriesReducer from '../../../redux/categoriesSlice';
 import inventoryReducer from '../../../redux/inventorySlice';
 import listReducer from '../../../redux/listSlice';
+import { setSelectedPack } from '../../../redux/myPackSlice';
 import myPackReducer from '../../../redux/myPackSlice';
 import packsReducer from '../../../redux/packsSlice';
 import settingsReducer from '../../../redux/settingsSlice';
@@ -42,11 +43,12 @@ jest.mock('@react-native-async-storage/async-storage', () =>
 );
 
 const mockNavigate = jest.fn();
+const mockNavigation = { navigate: mockNavigate, addListener: jest.fn(() => () => {}) };
 jest.mock('@react-navigation/native', () => {
   const actual = jest.requireActual('@react-navigation/native');
   return {
     ...actual,
-    useNavigation: () => ({ navigate: mockNavigate }),
+    useNavigation: () => mockNavigation,
   };
 });
 
@@ -65,6 +67,7 @@ const pack = {
 const shelter = { id: 'tent', name: 'Tent', weight: 2, category: '04' };
 const food = { id: 'dinner', name: 'Dinner', weight: 3, category: '02' };
 const bottle = {
+  brand: 'Osprey',
   id: 'bottle',
   name: 'Bottle',
   weight: 1,
@@ -72,7 +75,11 @@ const bottle = {
   liquidCapacity: 2000,
 };
 
-function renderScreen({ selectedPack = pack.id, items = [shelter, food, bottle] } = {}) {
+function renderScreen({
+  selectedPack = pack.id,
+  items = [shelter, food, bottle],
+  packedItems = items,
+} = {}) {
   const store = configureStore({
     reducer: {
       alert: alertReducer,
@@ -89,7 +96,7 @@ function renderScreen({ selectedPack = pack.id, items = [shelter, food, bottle] 
       inventory: { inventory: items, isLoading: false },
       myPack: {
         selectedPack,
-        itemsInPack: items.map((item) => ({ id: item.id, qty: 1, isPacked: false })),
+        itemsInPack: packedItems.map((item) => ({ id: item.id, qty: 1, isPacked: false })),
       },
       settings: { weightUnits: 'kg', liquidUnits: 'ml' },
     },
@@ -111,6 +118,87 @@ function renderScreen({ selectedPack = pack.id, items = [shelter, food, bottle] 
 describe('<MyPackScreen />', () => {
   beforeEach(() => {
     mockNavigate.mockClear();
+  });
+
+  it('finds brand and name words without changing full-pack totals', () => {
+    renderScreen();
+    fireEvent.press(screen.getByLabelText('Search items'));
+    fireEvent.changeText(screen.getByLabelText('Search brand or item'), '  OSPREY bottle ');
+    expect(screen.getByText('Bottle')).toBeTruthy();
+    expect(screen.queryByText('Tent')).toBeNull();
+    expect(screen.queryByText('Dinner')).toBeNull();
+    expect(screen.getByText('7 kg')).toBeTruthy();
+    fireEvent.press(screen.getByLabelText('Increase quantity'));
+    expect(screen.getByText('8 kg')).toBeTruthy();
+    expect(screen.getByText('12 kg')).toBeTruthy();
+  });
+
+  it.each(['bottle', 'osprey', '  OSPREY bottle  ', 'bottle osprey'])(
+    'matches %s and retains only matching categories',
+    (query) => {
+      renderScreen();
+      expect(screen.queryByLabelText('Search brand or item')).toBeNull();
+      fireEvent.press(screen.getByLabelText('Search items'));
+      fireEvent.changeText(screen.getByLabelText('Search brand or item'), query);
+      expect(screen.getByText('Bottle')).toBeTruthy();
+      expect(screen.queryByText('Tent')).toBeNull();
+      expect(screen.queryByText('Dinner')).toBeNull();
+      expect(screen.getAllByText('Water Containers')).toHaveLength(1);
+      expect(screen.queryByText('Shelter')).toBeNull();
+    }
+  );
+
+  it('handles missing brands and whitespace, Done, clearing, no matches, and Cancel', () => {
+    renderScreen();
+    fireEvent.press(screen.getByLabelText('Search items'));
+    const field = () => screen.getByLabelText('Search brand or item');
+    fireEvent.changeText(field(), 'tent');
+    expect(screen.getByText('Tent')).toBeTruthy();
+    fireEvent.press(screen.getByText('Done'));
+    expect(field().props.value).toBe('tent');
+    expect(screen.queryByText('Bottle')).toBeNull();
+    fireEvent.press(screen.getByLabelText('Clear search text'));
+    expect(field().props.value).toBe('');
+    expect(screen.getByText('Bottle')).toBeTruthy();
+    fireEvent.changeText(field(), '   ');
+    expect(screen.getByText('Tent')).toBeTruthy();
+    expect(screen.getByText('Dinner')).toBeTruthy();
+    fireEvent.changeText(field(), 'nothing matches');
+    expect(screen.getByText('No matching items')).toBeTruthy();
+    fireEvent.press(screen.getByText('Clear search'));
+    expect(screen.getByText('Bottle')).toBeTruthy();
+    expect(field().props.value).toBe('');
+    fireEvent.changeText(field(), 'bottle');
+    fireEvent.press(screen.getByLabelText('Cancel search'));
+    expect(screen.queryByLabelText('Search brand or item')).toBeNull();
+    expect(screen.getByText('Tent')).toBeTruthy();
+  });
+
+  it('resets search on tab departure and pack selection', () => {
+    const store = renderScreen();
+    fireEvent.press(screen.getByLabelText('Search items'));
+    fireEvent.changeText(screen.getByLabelText('Search brand or item'), 'bottle');
+    const blur = mockNavigation.addListener.mock.calls
+      .filter(([event]) => event === 'blur')
+      .at(-1)[1];
+    act(() => blur());
+    expect(screen.queryByLabelText('Search brand or item')).toBeNull();
+    expect(screen.getByText('Tent')).toBeTruthy();
+    fireEvent.press(screen.getByLabelText('Search items'));
+    fireEvent.changeText(screen.getByLabelText('Search brand or item'), 'tent');
+    act(() => store.dispatch(setSelectedPack({ packId: 'pack-2' })));
+    expect(screen.queryByLabelText('Search brand or item')).toBeNull();
+    expect(screen.getByText('Bottle')).toBeTruthy();
+  });
+
+  it('searches only current pack membership', () => {
+    renderScreen({ packedItems: [bottle] });
+    fireEvent.press(screen.getByLabelText('Search items'));
+    fireEvent.changeText(screen.getByLabelText('Search brand or item'), 'tent');
+    expect(screen.getByText('No matching items')).toBeTruthy();
+    fireEvent.press(screen.getByText('Clear search'));
+    expect(screen.queryByText('Tent')).toBeNull();
+    expect(screen.getByText('Bottle')).toBeTruthy();
   });
 
   it('shows pack identity with base weight as the headline and total, liquid, and capacity beside it', () => {
