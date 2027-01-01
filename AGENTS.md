@@ -1,3 +1,7 @@
+## Coding standards
+
+Follow [CODING_STANDARDS.md](CODING_STANDARDS.md) when adding or changing components.
+
 ## Agent skills
 
 ### Issue tracker
