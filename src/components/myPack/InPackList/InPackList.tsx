@@ -4,7 +4,7 @@ import { Text } from 'react-native-paper';
 
 import useStyles from './InPackList.styles';
 import { useInventory } from '../../../hooks';
-import SearchableItemList from '../../inventory/SearchableItemList';
+import SearchableItemList from '../../inventory/SearchableItemList/SearchableItemList';
 import { ListHeaderSection } from '../../inventory/CategorizedItemList/CategorizedItemList';
 
 interface InPackListProps {

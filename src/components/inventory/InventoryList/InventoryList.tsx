@@ -5,7 +5,7 @@ import { IconButton, ActivityIndicator } from 'react-native-paper';
 
 import useStyles from './InventoryList.styles';
 import { useInventory } from '../../../hooks';
-import SearchableItemList from '../SearchableItemList';
+import SearchableItemList from '../SearchableItemList/SearchableItemList';
 
 export default function InventoryList({ children }: React.PropsWithChildren): JSX.Element {
   const styles = useStyles();

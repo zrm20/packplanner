@@ -19,7 +19,7 @@ interface CategorizedItemListProps
     | 'contentContainerStyle'
     | 'onContentSizeChange'
   > {
-  listRef?: React.Ref<FlatList<any>>;
+  listRef?: React.Ref<CategorizedItemListRef>;
   data: Item[];
   headerSections?: ListHeaderSection[];
   itemProps?: {
@@ -43,6 +43,8 @@ type ListRow =
   | { type: 'header'; section: ListHeaderSection }
   | { type: 'empty' }
   | { type: 'category'; group: CategoryGroup; index: number };
+
+export type CategorizedItemListRef = FlatList<ListRow>;
 
 function CategoryHeader(props: { id: string; itemCount: number; color: string }): JSX.Element {
   const styles = useStyles();
