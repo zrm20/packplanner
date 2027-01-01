@@ -2,6 +2,10 @@ import { addDoc, collection } from 'firebase/firestore';
 import { useCallback } from 'react';
 import { useDispatch } from 'react-redux';
 
+import {
+  coveragePrototypeEnabled,
+  saveSampleItem,
+} from '../../components/myPack/CoveragePrototype/coveragePrototype';
 import { db } from '../../config/firebase';
 import { emptyPack as emptyPackAction } from '../../redux/myPackSlice';
 import { useSelector } from '../../redux/reduxHooks';
@@ -15,13 +19,17 @@ export default function useInventoryActions() {
 
   const addToInventory = useCallback(
     async function (newItem: ItemFormData): Promise<void> {
+      if (coveragePrototypeEnabled) {
+        dispatch(saveSampleItem(newItem));
+        return;
+      }
       const newItemDoc: ItemDocument = {
         ...newItem,
         uid: user!.uid,
       };
       await addDoc(itemsCollection, newItemDoc);
     },
-    [user]
+    [dispatch, user]
   );
 
   function emptyPack(): void {

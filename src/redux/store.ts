@@ -17,7 +17,7 @@ const persistConfig = {
   whitelist: ['settings', 'myPack'], // other slices will be persisted by Firebase
 };
 
-const rootReducer = combineReducers({
+export const rootReducer = combineReducers({
   packs: packsReducer,
   inventory: inventoryReducer,
   myPack: myPackReducer,
@@ -38,7 +38,8 @@ const store = configureStore({
     }),
 });
 
-export const persistor = persistStore(store);
+export const persistor =
+  process.env.EXPO_PUBLIC_COVERAGE_PROTOTYPE === '1' ? undefined : persistStore(store);
 
 export type RootState = ReturnType<typeof store.getState>;
 export type AppDispatch = typeof store.dispatch;

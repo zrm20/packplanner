@@ -40,6 +40,7 @@ interface ItemFormData {
   weight: number; // in kg
   liquidCapacity?: number; // in ml
   category: string;
+  tags?: string[];
 }
 
 interface ItemDocument extends ItemFormData {

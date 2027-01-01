@@ -6,6 +6,8 @@ import { MyPackHomeScreenProps } from '../../../navigation/navigation.types';
 import { NewListModal } from '../../lists';
 import { SafeAreaScreen, ScreenHeader } from '../../ui';
 import InPackList from '../InPackList/InPackList';
+import { CoverageEntry } from '../CoveragePrototype/CoverageEntry';
+import { coveragePrototypeEnabled } from '../CoveragePrototype/coveragePrototype';
 import MyPackHero, { MyPackTotals } from '../MyPackHero/MyPackHero';
 import MyPackToolbar from '../MyPackToolbar/MyPackToolbar';
 
@@ -28,6 +30,7 @@ export default function MyPackScreen(props: MyPackHomeScreenProps): JSX.Element 
                 <>
                   <ScreenHeader eyebrow="Loadout" title="My Pack" />
                   <MyPackHero />
+                  {coveragePrototypeEnabled && <CoverageEntry />}
                 </>
               ),
             },

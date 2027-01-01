@@ -5,6 +5,10 @@ import { View } from 'react-native';
 import inventoryFormSchema from './InventoryForm.schema';
 import useStyles from './InventoryForm.styles';
 import ShowLiquidInput from './ShowLiquidInput';
+import {
+  coveragePrototypeEnabled,
+  normalizeTag,
+} from '../../myPack/CoveragePrototype/coveragePrototype';
 import { useCategories } from '../../../hooks';
 import {
   TextInput,
@@ -18,6 +22,7 @@ interface InventoryFormProps {
   initialValues?: ItemFormData;
   onSubmit(values: ItemFormData): void;
   submitText?: string;
+  suggestedTag?: string;
   onDelete?(): Promise<void>;
 }
 
@@ -35,8 +40,11 @@ export default function InventoryForm(props: InventoryFormProps): JSX.Element {
 
   return (
     <Formik
-      initialValues={initialValues}
-      onSubmit={props.onSubmit}
+      initialValues={{ ...initialValues, tagText: initialValues.tags?.join(', ') || '' }}
+      onSubmit={async ({ tagText, ...values }) => {
+        const tags = [...new Set(tagText.split(',').map(normalizeTag).filter(Boolean))];
+        await props.onSubmit(coveragePrototypeEnabled ? { ...values, tags } : values);
+      }}
       validationSchema={inventoryFormSchema}>
       <>
         <FormikBackdrop />
@@ -52,6 +60,14 @@ export default function InventoryForm(props: InventoryFormProps): JSX.Element {
           <WeightInput name="weight" label="Weight" />
 
           <ShowLiquidInput />
+          {coveragePrototypeEnabled && (
+            <TextInput
+              name="tagText"
+              label="Tags"
+              placeholder={props.suggestedTag || 'Separate tags with commas'}
+              autoCapitalize="none"
+            />
+          )}
         </View>
         <FormActions
           submitText={props.submitText || 'Add item'}

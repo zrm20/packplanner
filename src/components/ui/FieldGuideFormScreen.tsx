@@ -9,6 +9,7 @@ export default function FieldGuideFormScreen(props: {
   title: string;
   eyebrow: string;
   children: React.ReactNode;
+  backLabel?: string;
 }): JSX.Element {
   const { space } = useTheme();
   return (
@@ -16,7 +17,11 @@ export default function FieldGuideFormScreen(props: {
       <KeyboardAvoidingView
         style={styles.container}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-        <ContainedModalTitle title={props.title} eyebrow={props.eyebrow} />
+        <ContainedModalTitle
+          title={props.title}
+          eyebrow={props.eyebrow}
+          {...(props.backLabel && { accessibilityLabel: props.backLabel, icon: 'arrow-left-bold' })}
+        />
         <ScrollView
           style={styles.container}
           contentContainerStyle={{ paddingHorizontal: space[3], paddingBottom: space[4] }}

@@ -39,6 +39,11 @@ export type LockerStackParamList = {
 
 export type MyPackStackParamList = {
   MyPackHome: undefined;
+  PrototypeConfigurations: undefined;
+  PrototypeCoverage: undefined;
+  PrototypeRequirement: { tag: string };
+  PrototypeGear: { tag: string; item?: Item };
+  PrototypePickGear: { tag: string };
   Checklist: undefined;
   Chart: undefined;
   Lists: undefined;
@@ -52,6 +57,7 @@ export type CategoriesStackParamList = {
 
 export type SettingsStackParamList = {
   SettingsHome: undefined;
+  PrototypeConfigurations: undefined;
   RegisterGuest: undefined;
 };
 

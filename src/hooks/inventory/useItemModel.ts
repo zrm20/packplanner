@@ -2,6 +2,11 @@ import { useNavigation } from '@react-navigation/native';
 import { deleteDoc, doc, updateDoc } from 'firebase/firestore';
 import { useMemo } from 'react';
 
+import {
+  coveragePrototypeEnabled,
+  saveSampleItem,
+  removeSampleItem,
+} from '../../components/myPack/CoveragePrototype/coveragePrototype';
 import { db } from '../../config/firebase';
 import {
   setItemQty,
@@ -38,11 +43,19 @@ export default function useItemModel(item: Item): ItemModel {
       openEdit() {
         navigate('Locker', { screen: 'EditItem', params: { item } });
       },
-      update(newValues: ItemFormData): Promise<void> {
-        return updateDoc(docRef, { ...newValues });
+      async update(newValues: ItemFormData): Promise<void> {
+        if (coveragePrototypeEnabled) {
+          dispatch(saveSampleItem(newValues, item.id));
+        } else {
+          await updateDoc(docRef, { ...newValues });
+        }
       },
       async delete(): Promise<void> {
-        await deleteDoc(docRef);
+        if (coveragePrototypeEnabled) {
+          dispatch(removeSampleItem(item.id));
+        } else {
+          await deleteDoc(docRef);
+        }
         dispatch(removeFromPackAction({ itemId: item.id }));
       },
       addToPack() {

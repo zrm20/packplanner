@@ -1,5 +1,15 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
+import { ConfigurationsScreen } from '../../components/myPack/CoveragePrototype/ConfigurationsScreen';
+import {
+  CoverageScreen,
+  RequirementScreen,
+} from '../../components/myPack/CoveragePrototype/CoverageScreen';
+import {
+  GapItemScreen,
+  PickPlannedGearScreen,
+} from '../../components/myPack/CoveragePrototype/GapItemScreen';
+import { coveragePrototypeEnabled } from '../../components/myPack/CoveragePrototype/coveragePrototype';
 import { LoadListScreen } from '../../components/lists';
 import { ChartScreen, ChecklistScreen, MyPackScreen } from '../../components/myPack';
 import { MyPackStackParamList } from '../navigation.types';
@@ -15,6 +25,16 @@ export default function MyPackStack(): JSX.Element {
         headerShown: false,
       }}>
       <Stack.Screen name="MyPackHome" component={MyPackScreen} />
+
+      {coveragePrototypeEnabled && (
+        <Stack.Group>
+          <Stack.Screen name="PrototypeConfigurations" component={ConfigurationsScreen} />
+          <Stack.Screen name="PrototypeCoverage" component={CoverageScreen} />
+          <Stack.Screen name="PrototypeRequirement" component={RequirementScreen} />
+          <Stack.Screen name="PrototypePickGear" component={PickPlannedGearScreen} />
+          <Stack.Screen name="PrototypeGear" component={GapItemScreen} />
+        </Stack.Group>
+      )}
 
       <Stack.Group
         screenOptions={{
